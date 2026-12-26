@@ -51,8 +51,6 @@ export const translations = {
     'home.more_whispers': 'More moments',
     'home.skills': 'Skills',
     'home.location': 'Beijing, China',
-    'home.stats.views': 'Total views',
-    'home.stats.visitors': 'Unique visitors',
     // Blog
     'blog.title': 'Blog',
     'blog.description': 'Posts and archives of my blog',
@@ -146,8 +144,6 @@ export const translations = {
     'home.more_whispers': '更多时光',
     'home.skills': '技能',
     'home.location': '中国 北京',
-    'home.stats.views': '累计浏览量',
-    'home.stats.visitors': '独立访客数',
     // Blog
     'blog.title': '博客',
     'blog.description': '博客文章与归档',

@@ -1,34 +1,60 @@
 ---
-import { type Lang, useTranslations } from '@/i18n'
 import { getSiteStats } from '@/lib/umami'
 
-interface Props {
-  lang: Lang
-}
-
-const { lang } = Astro.props
-const t = useTranslations(lang)
 const stats = await getSiteStats()
-const format = new Intl.NumberFormat(lang === 'zh' ? 'zh-CN' : 'en-US')
+// Footer labels are intentionally English on both English and Chinese pages.
+const format = new Intl.NumberFormat('en-US')
+const views = stats ? format.format(stats.pageviews) : '—'
+const visitors = stats ? format.format(stats.visitors) : '—'
 ---
 
-{
-  stats && (
-    <div
-      class='flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground'
-      data-site-stats
-    >
-      <span class='inline-flex items-baseline gap-1.5'>
-        <span>{t('home.stats.views')}</span>
-        <strong class='font-medium tabular-nums text-foreground'>{format.format(stats.pageviews)}</strong>
-      </span>
-      <span class='opacity-40' aria-hidden='true'>
-        ·
-      </span>
-      <span class='inline-flex items-baseline gap-1.5'>
-        <span>{t('home.stats.visitors')}</span>
-        <strong class='font-medium tabular-nums text-foreground'>{format.format(stats.visitors)}</strong>
-      </span>
-    </div>
-  )
-}
+<div
+  class='inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground'
+  data-site-stats
+>
+  <span class='inline-flex items-baseline gap-1.5'>
+    <span>Views</span>
+    <strong class='font-medium tabular-nums text-foreground' data-site-stat='pageviews'>
+      {views}
+    </strong>
+  </span>
+  <span class='opacity-40' aria-hidden='true'>·</span>
+  <span class='inline-flex items-baseline gap-1.5'>
+    <span>Visitors</span>
+    <strong class='font-medium tabular-nums text-foreground' data-site-stat='visitors'>
+      {visitors}
+    </strong>
+  </span>
+</div>
+
+<script>
+  // Refresh after hydration/load so static prerendered pages show live numbers.
+  async function refreshSiteStats() {
+    const root = document.querySelector<HTMLElement>('[data-site-stats]')
+    if (!root) return
+
+    try {
+      const response = await fetch('/site-stats.json', {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      })
+      if (!response.ok) return
+
+      const stats = (await response.json()) as {
+        pageviews?: number | null
+        visitors?: number | null
+      }
+      const format = new Intl.NumberFormat('en-US')
+      for (const key of ['pageviews', 'visitors'] as const) {
+        const value = stats[key]
+        if (typeof value !== 'number' || !Number.isFinite(value)) continue
+        const el = root.querySelector<HTMLElement>(`[data-site-stat="${key}"]`)
+        if (el) el.textContent = format.format(value)
+      }
+    } catch {
+      // Keep the SSR/build-time numbers (or dashes) when refresh fails.
+    }
+  }
+
+  void refreshSiteStats()
+</script>
