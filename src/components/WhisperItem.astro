@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content'
 import { render } from 'astro:content'
+import { Image } from 'astro:assets'
 import { getLocalePath, type Lang } from '@/i18n'
 import type { WhisperView } from '@/lib/memos'
 
@@ -116,10 +117,17 @@ const collapseText = lang === 'zh' ? '收起' : 'Collapse'
             {images.map((src) => (
               <li>
                 <a href={src} target='_blank' rel='noopener noreferrer' title={src}>
-                  <img
+                  {/* 手机原图动辄 5-7MB：交给图片服务按显示尺寸转 WebP 缩略图，
+                      点击仍打开原图 */}
+                  <Image
                     src={src}
                     alt=''
+                    width={640}
+                    height={480}
+                    format='webp'
+                    quality={75}
                     loading='lazy'
+                    decoding='async'
                     class='h-28 w-full rounded-xl object-cover transition-opacity duration-200 hover:opacity-85 sm:h-32'
                   />
                 </a>

@@ -15,7 +15,7 @@ import sanitizeHtml from 'sanitize-html'
 //   （100 条/页 × 最多 10 页，封顶 300 条，60s 实例内复用）
 // =============================================================================
 
-export const MEMOS_ORIGIN = 'https://memos.kits.de5.net'
+export const MEMOS_ORIGIN = 'https://memos.jimdeng.dpdns.org'
 
 const REQUEST_TIMEOUT_MS = 4_000
 /** 全量拉取的总时限：Serverless（如 Vercel Hobby 默认 10s）必须在函数超时前返回 */
