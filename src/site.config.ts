@@ -200,7 +200,9 @@ export const analytics = {
   /** Umami 实例地址，结尾不要带斜杠 */
   serverUrl: 'https://umami.jimdeng.dpdns.org',
   /** Umami 后台 Add Website 得到的 UUID */
-  websiteId: 'f0f6db05-3018-46a6-81ff-1301349c3f8a'
+  websiteId: 'f0f6db05-3018-46a6-81ff-1301349c3f8a',
+  /** Umami 公开分享 ID（只读统计数据，可公开；用于首页展示累计浏览量与访客数） */
+  shareId: 'rhF0cvBDkZKFXRdu'
 }
 
 export const terms: CardListData = {

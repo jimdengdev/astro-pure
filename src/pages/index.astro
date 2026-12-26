@@ -17,6 +17,7 @@ import Section from '@/components/home/Section.astro'
 import SkillLayout from '@/components/home/SkillLayout.astro'
 import PostPreview from '@/components/PostPreview.astro'
 import WhisperRow from '@/components/WhisperRow.astro'
+import SiteStats from '@/components/SiteStats.astro'
 import config from '@/site-config'
 
 const lang = getLangFromUrl(Astro.url)
@@ -81,6 +82,7 @@ if (!isRemoteImage && !images[imagePath])
             <Icon name='github' class='size-5' slot='icon' />
           </Label>
         </div>
+        <SiteStats lang={lang} />
       </div>
     </section>
 

@@ -1,0 +1,34 @@
+---
+import { type Lang, useTranslations } from '@/i18n'
+import { getSiteStats } from '@/lib/umami'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang)
+const stats = await getSiteStats()
+const format = new Intl.NumberFormat(lang === 'zh' ? 'zh-CN' : 'en-US')
+---
+
+{
+  stats && (
+    <div
+      class='flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground'
+      data-site-stats
+    >
+      <span class='inline-flex items-baseline gap-1.5'>
+        <span>{t('home.stats.views')}</span>
+        <strong class='font-medium tabular-nums text-foreground'>{format.format(stats.pageviews)}</strong>
+      </span>
+      <span class='opacity-40' aria-hidden='true'>
+        ·
+      </span>
+      <span class='inline-flex items-baseline gap-1.5'>
+        <span>{t('home.stats.visitors')}</span>
+        <strong class='font-medium tabular-nums text-foreground'>{format.format(stats.visitors)}</strong>
+      </span>
+    </div>
+  )
+}
