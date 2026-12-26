@@ -2,7 +2,7 @@
 import { getLangFromUrl, getLocalePath, useTranslations } from '@/i18n'
 import { listWhispers, type WhisperView } from '@/lib/memos'
 
-import { Button } from 'astro-pure/user'
+import { Button, FormattedDate } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import WhisperItem from '@/components/WhisperItem.astro'
 
@@ -37,16 +37,15 @@ const newer = index > 0 ? items[index - 1] : undefined
 const older = index >= 0 && index < items.length - 1 ? items[index + 1] : undefined
 const detailBase = (mid: string) => getLocalePath(lang, `/whispers/m/${mid}`)
 
-const meta = item
-  ? {
-      title: `${item.description.slice(0, 40) || t('whispers.title')} · ${t('whispers.title')}`,
-      description: item.description.slice(0, 160) || t('whispers.description')
-    }
-  : { title: t('whispers.title'), description: t('whispers.description') }
+// 标题与描述不再拼接正文摘要（摘要可能是诗句等长文本）
+const meta = {
+  title: t('whispers.title'),
+  description: t('whispers.description')
+}
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href={getLocalePath(lang, '/whispers')} variant='back' />
+  <Button title={t('common.back')} href={getLocalePath(lang, '/whispers')} variant='back' />
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
       <h1 class='mb-3 mt-6 text-3xl font-medium sm:mt-10'>{t('whispers.title')}</h1>
@@ -72,11 +71,12 @@ const meta = item
               {older ? (
                 <a
                   href={detailBase(older.id)}
-                  class='group flex max-w-[45%] flex-col gap-0.5 rounded-xl border px-3 py-2 transition-colors hover:bg-muted hover:text-primary'
-                  aria-label={older.description.slice(0, 60)}
+                  class='group flex min-w-0 max-w-[45%] flex-col gap-0.5 overflow-hidden rounded-xl border px-3 py-2 transition-colors hover:bg-muted hover:text-primary'
+                  aria-label={older.description.slice(0, 60) || older.id}
                 >
                   <span class='text-xs text-muted-foreground'>← {t('whispers.older')}</span>
-                  <span class='truncate'>{older.description.slice(0, 60) || older.id}</span>
+                  <span class='w-full min-w-0 truncate text-xs'>{older.description || older.id}</span>
+                  <FormattedDate date={older.publishDate} class='w-full min-w-0 truncate text-xs' />
                 </a>
               ) : (
                 <span aria-hidden='true' />
@@ -84,11 +84,12 @@ const meta = item
               {newer ? (
                 <a
                   href={detailBase(newer.id)}
-                  class='group flex max-w-[45%] flex-col items-end gap-0.5 rounded-xl border px-3 py-2 text-right transition-colors hover:bg-muted hover:text-primary'
-                  aria-label={newer.description.slice(0, 60)}
+                  class='group flex min-w-0 max-w-[45%] flex-col items-end gap-0.5 overflow-hidden rounded-xl border px-3 py-2 text-right transition-colors hover:bg-muted hover:text-primary'
+                  aria-label={newer.description.slice(0, 60) || newer.id}
                 >
                   <span class='text-xs text-muted-foreground'>{t('whispers.newer')} →</span>
-                  <span class='truncate'>{newer.description.slice(0, 60) || newer.id}</span>
+                  <span class='w-full min-w-0 truncate text-xs'>{newer.description || newer.id}</span>
+                  <FormattedDate date={newer.publishDate} class='w-full min-w-0 truncate text-xs' />
                 </a>
               ) : (
                 <span aria-hidden='true' />

@@ -57,7 +57,7 @@ const indexUrl = getLocalePath(lang, '/whispers/search-index.json')
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href='/' variant='back' />
+  <Button title={t('common.back')} href={getLocalePath(lang, '/')} variant='back' />
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
       <h1 class='mb-3 mt-6 text-3xl font-medium sm:mt-10'>{t('whispers.title')}</h1>

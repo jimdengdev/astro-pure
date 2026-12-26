@@ -125,6 +125,10 @@ export const integ: IntegrationUserConfig & {
   // See: https://astro-pure.js.org/docs/integrations/advanced#web-content-render
   // [Quote]
   quote: {
+    // - 今日诗词（今日诗词网 v1 API，返回 { content, origin, author, category }）
+    // https://v1.jinrishici.com/all
+    server: 'https://v1.jinrishici.com/all',
+    target: `(data) => (data?.content ? [data.content, data.author, data.origin ? \`《\${data.origin}》\` : '', data.category].filter(Boolean).join(' · ') : 'Error')`
     // - Hitokoto
     // https://developer.hitokoto.cn/sentence/#%E8%AF%B7%E6%B1%82%E5%9C%B0%E5%9D%80
     // server: 'https://v1.hitokoto.cn/?c=i',
@@ -134,8 +138,8 @@ export const integ: IntegrationUserConfig & {
     // server: 'http://api.quotable.io/quotes/random?maxLength=60',
     // target: `(data) => data[0].content || 'Error'`
     // - DummyJSON
-    server: 'https://dummyjson.com/quotes/random',
-    target: `(data) => (data.quote.length > 80 ? \`\${data.quote.slice(0, 80)}...\` : data.quote || 'Error')`
+    // server: 'https://dummyjson.com/quotes/random',
+    // target: `(data) => (data.quote.length > 80 ? \`\${data.quote.slice(0, 80)}...\` : data.quote || 'Error')`
   },
   // [Typography]
   // https://unocss.dev/presets/typography
