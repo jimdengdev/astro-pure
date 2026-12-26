@@ -183,6 +183,22 @@ export const integ: IntegrationUserConfig & {
   }
 }
 
+// =============================================================================
+// 站点统计（Umami v2 自建，无 Cookie）
+//
+// 部署：fnOS Docker（ghcr.io/umami-software/umami:postgresql-v2.20.2）+ PostgreSQL，经 frps + Caddy 暴露
+// 接入：Umami 面板已创建站点 Jimdeng's Blog，domain=jimdeng.com
+// 隐私：无 Cookie、无需同意横幅；自建域名对国内读者最稳
+// =============================================================================
+export const analytics = {
+  /** 'umami' | 'plausible' | 'none' */
+  provider: 'umami',
+  /** Umami 实例地址，结尾不要带斜杠 */
+  serverUrl: 'https://umami.jimdeng.dpdns.org',
+  /** Umami 后台 Add Website 得到的 UUID */
+  websiteId: 'f0f6db05-3018-46a6-81ff-1301349c3f8a'
+}
+
 export const terms: CardListData = {
   title: 'Terms content',
   list: [

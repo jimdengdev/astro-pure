@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets'
 import { getLangFromUrl } from '@/i18n'
+import { analytics } from '@/site-config'
 
 import { prod } from 'astro-pure/server'
 import type { SiteMeta } from 'astro-pure/types'
@@ -100,6 +101,25 @@ const wenkaiStylesheet = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0
 />
 
 <meta content={Astro.generator} name='generator' />
+
+{/*
+  站点统计：Umami（自建，无 Cookie）
+  is:inline 保证外链脚本原样输出，不被 Astro 打包/改写；
+  仅生产环境加载，本地开发不污染统计数据。
+*/}
+{
+  prod &&
+    analytics.provider === 'umami' &&
+    analytics.websiteId &&
+    !analytics.websiteId.startsWith('REPLACE_') && (
+      <script
+        is:inline
+        defer
+        src={`${analytics.serverUrl}/script.js`}
+        data-website-id={analytics.websiteId}
+      />
+    )
+}
 
 {
   /* User script*/
