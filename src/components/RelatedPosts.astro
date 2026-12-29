@@ -1,0 +1,62 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { getBlogByLang, getPostSlug, isEnglishPost } from '@/i18n'
+
+import { cn } from 'astro-pure/utils'
+
+interface Props {
+  post: CollectionEntry<'blog'>
+  class?: string
+}
+
+const { post, class: className } = Astro.props
+
+// Related = same primary language, scored by shared series (+3) and tags (+1
+// each); ties and empty scores fall back to recency. Links always go to the
+// primary-language route so fallback pages recommend readable originals.
+const primaryLang = isEnglishPost(post) ? 'en' : 'zh'
+const prefix = primaryLang === 'zh' ? '/zh' : ''
+const candidates = (await getBlogByLang(primaryLang)).filter(
+  (p) => getPostSlug(p) !== getPostSlug(post)
+)
+const score = (p: CollectionEntry<'blog'>) =>
+  (post.data.series && p.data.series === post.data.series ? 3 : 0) +
+  (p.data.tags ?? []).filter((t) => post.data.tags?.includes(t)).length
+const related = candidates
+  .map((p) => ({ p, s: score(p) }))
+  .sort(
+    (a, b) => b.s - a.s || b.p.data.publishDate.valueOf() - a.p.data.publishDate.valueOf()
+  )
+  .slice(0, 3)
+  .map(({ p }) => p)
+
+const heading = primaryLang === 'zh' ? '相关文章' : 'Related posts'
+const formatDate = (d: Date) => d.toISOString().slice(0, 10)
+---
+
+{
+  related.length > 0 && (
+    <section class={cn('rounded-xl border px-4 py-4 sm:px-6', className)}>
+      <h2 class='mb-3 text-base font-medium'>{heading}</h2>
+      <ul class='flex flex-col gap-3'>
+        {related.map((p) => (
+          <li>
+            <a
+              href={`${prefix}/blog/${getPostSlug(p)}`}
+              class='group block no-underline'
+              data-astro-prefetch
+            >
+              <span class='font-medium transition-colors group-hover:text-primary'>
+                {p.data.title}
+              </span>
+              <span class='mt-0.5 block text-xs text-muted-foreground'>
+                {formatDate(p.data.publishDate)}
+                {p.data.tags?.length ? ` · ${p.data.tags.slice(0, 3).join(' / ')}` : ''}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

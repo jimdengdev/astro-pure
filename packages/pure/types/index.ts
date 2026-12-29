@@ -15,6 +15,8 @@ export interface SiteMeta {
   noindex?: boolean | undefined
   /** hreflang alternates; omit to auto-derive for paired sections */
   alternates?: { lang: string; path: string }[] | undefined
+  /** JSON-LD structured data object rendered in <head> */
+  jsonLd?: Record<string, unknown> | undefined
 }
 
 export type CardListData = {

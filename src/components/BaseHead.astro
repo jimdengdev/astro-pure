@@ -9,7 +9,7 @@ import config from 'virtual:config'
 
 type Props = SiteMeta
 
-const { articleDate, description, ogImage, title, canonicalPath, noindex, alternates } = Astro.props
+const { articleDate, description, ogImage, title, canonicalPath, noindex, alternates, jsonLd } = Astro.props
 
 // 首页等页面传空标题时，浏览器标签只显示站点名，避免出现「主页 • Jimdeng's Blog」
 const siteTitle = title ? `${title} ${config.titleDelimiter} ${config.title}` : config.title
@@ -28,6 +28,19 @@ const derivedAlternates =
     : undefined
 const hreflangAlternates = alternates ?? derivedAlternates
 const socialImageURL = new URL(ogImage ? ogImage : config.socialCard, Astro.url).href
+const structuredData =
+  jsonLd ??
+  (barePath === '/'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: config.title,
+        description: config.description,
+        url: new URL(pageLang === 'zh' ? '/zh' : '/', Astro.site).href,
+        inLanguage: pageLang === 'zh' ? 'zh-CN' : 'en',
+        author: { '@type': 'Person', name: config.author, url: Astro.site?.href }
+      }
+    : undefined)
 
 // Chinese pages use LXGW WenKai (霞鹜文楷) webfont; English pages keep Satoshi
 const isZh = pageLang === 'zh'
@@ -118,6 +131,13 @@ const wenkaiStylesheet = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0
 />
 
 <meta content={Astro.generator} name='generator' />
+
+{/* Structured data: explicit jsonLd wins; homepages get a WebSite graph */}
+{
+  structuredData && (
+    <script is:inline type='application/ld+json' set:html={JSON.stringify(structuredData)} />
+  )
+}
 
 {/*
   站点统计：Umami（自建，无 Cookie）
