@@ -1,10 +1,14 @@
 ---
-import { getBlogCollection, getUniqueTagsWithCount } from 'astro-pure/server'
+import { getBlogByLang } from '@/i18n'
+
+import { getUniqueTagsWithCount } from 'astro-pure/server'
 import { Button } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
 import PageLayout from '@/layouts/BaseLayout.astro'
 
-const allPosts = await getBlogCollection()
+export const prerender = true
+
+const allPosts = await getBlogByLang('en')
 const allTags = getUniqueTagsWithCount(allPosts)
 
 const meta = {

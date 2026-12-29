@@ -5,6 +5,8 @@ import PageLayout from '@/layouts/CommonPage.astro'
 import FriendList from '@/components/links/FriendList.astro'
 import config from 'virtual:config'
 
+export const prerender = true
+
 const headings = [
   { depth: 2, slug: 'common-links', text: 'Friend Links' },
   { depth: 2, slug: 'special-links', text: 'Special Links' },

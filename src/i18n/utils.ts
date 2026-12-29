@@ -61,22 +61,59 @@ export function getLocalePath(lang: Lang, path: string): string {
 /**
  * Get the alternate language path for language switching.
  *
- * Every blog post slug is generated under both /blog/<slug> and /zh/blog/<slug>
- * (the route without a real translation falls back to the original content),
- * so a plain prefix swap always resolves to an existing page.
+ * A plain prefix swap only works where the counterpart route really exists:
+ * - paired sections (home/blog/about/links/projects/gallery/series/archives/
+ *   search/tags index/whispers index) and blog post slugs (every slug is
+ *   generated in both languages, untranslated ones as content fallback)
+ * - gallery album slugs (same albums in both languages)
+ * Everything else (pagination, tag/series detail, whispers detail/tags,
+ * terms, docs) may not exist in the other language, so fall back to that
+ * section's index in the target language instead of linking to a 404.
  */
+const PAIRED_PATHS = new Set([
+  '/',
+  '/blog',
+  '/about',
+  '/links',
+  '/projects',
+  '/gallery',
+  '/series',
+  '/archives',
+  '/search',
+  '/tags',
+  '/whispers'
+])
+
 export function getAlternatePath(currentUrl: URL): { lang: Lang; path: string } {
   const currentLang = getLangFromUrl(currentUrl)
   const targetLang: Lang = currentLang === 'en' ? 'zh' : 'en'
 
   let pathname = currentUrl.pathname
-  // Remove current lang prefix if present
   if (currentLang !== defaultLang) {
     pathname = pathname.replace(`/${currentLang}`, '') || '/'
   }
-  // Normalize home path to '' to avoid trailing slash when concatenating
-  // (site uses trailingSlash: 'never', so '/zh/' would 404 — must be '/zh')
-  const normalizedPath = pathname === '/' ? '' : pathname
+
+  const isBlogPost = /^\/blog\/[^/]+$/.test(pathname) && !/^\/blog\/\d+$/.test(pathname)
+  const isGalleryAlbum = /^\/gallery\/[^/]+$/.test(pathname)
+  let targetBase: string
+  if (PAIRED_PATHS.has(pathname) || isBlogPost || isGalleryAlbum) {
+    targetBase = pathname
+  } else if (pathname.startsWith('/blog')) {
+    targetBase = '/blog'
+  } else if (pathname.startsWith('/tags')) {
+    targetBase = '/tags'
+  } else if (pathname.startsWith('/series')) {
+    targetBase = '/series'
+  } else if (pathname.startsWith('/whispers')) {
+    targetBase = '/whispers'
+  } else if (pathname.startsWith('/gallery')) {
+    targetBase = '/gallery'
+  } else {
+    // terms/docs/anything without a counterpart: target-language home
+    targetBase = '/'
+  }
+
+  const normalizedPath = targetBase === '/' ? '' : targetBase
   const targetPath =
     targetLang === defaultLang ? normalizedPath || '/' : `/${targetLang}${normalizedPath}`
 

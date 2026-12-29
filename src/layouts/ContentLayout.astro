@@ -19,6 +19,8 @@ interface Props {
    * explicitly (e.g. `hasSidebar={!!headings?.length}`).
    */
   hasSidebar?: boolean
+  /** Exclude from Pagefind search index (untranslated fallback duplicates) */
+  pagefindIgnore?: boolean
 }
 
 const {
@@ -28,6 +30,7 @@ const {
   back,
   // 无目录（TOC）时不渲染侧栏占位，让正文占满全宽、左右边距对称
   hasSidebar = Astro.slots.has('sidebar'),
+  pagefindIgnore = false,
   ...props
 } = Astro.props
 
@@ -60,7 +63,7 @@ const backHref = back ?? getLocalePath(lang, '/')
       )
     }
 
-    <article data-pagefind-body class='min-w-0 grow'>
+    <article {...(pagefindIgnore ? {} : { 'data-pagefind-body': true })} class='min-w-0 grow'>
       {/* Content header */}
       <div id='content-header' class='animate'>
         <slot name='header' />

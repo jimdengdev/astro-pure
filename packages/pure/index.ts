@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 // Astro
 import type { AstroIntegration, RehypePlugins, RemarkPlugins } from 'astro'
 // Integrations
+import { unified } from '@astrojs/markdown-remark'
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import UnoCSS from '@unocss/astro'
@@ -75,8 +76,18 @@ export default function AstroPureIntegration(opts: UserInputConfig): AstroIntegr
             plugins: [vitePluginUserConfig(userConfig, config)]
           },
           markdown: {
-            remarkPlugins,
-            rehypePlugins
+            // Merge into the unified processor (markdown.remarkPlugins /
+            // rehypePlugins are deprecated in Astro 6)
+            processor: unified({
+              remarkPlugins: [
+                ...(((config.markdown as any)?.processor?.options?.remarkPlugins as any[]) ?? []),
+                ...remarkPlugins
+              ],
+              rehypePlugins: [
+                ...(((config.markdown as any)?.processor?.options?.rehypePlugins as any[]) ?? []),
+                ...rehypePlugins
+              ]
+            })
             // rehypePlugins: [rehypeRtlCodeSupport()],
             // shikiConfig:
             // Configure Shiki theme if the user is using the default github-dark theme.

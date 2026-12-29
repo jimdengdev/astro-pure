@@ -27,7 +27,7 @@ const meta = {
 
 <PageLayout {meta}>
   <Button title={t('gallery.back')} href='/zh/gallery' variant='back' />
-  <main class='mt-6 lg:mt-10'>
+  <main data-pagefind-body class='mt-6 lg:mt-10'>
     {/* Hero：封面大图 + 渐变遮罩 + 相册信息 */}
     <div id='content-header' class='animate'>
       <div class='relative overflow-hidden rounded-2xl' data-gallery-banner>
@@ -71,6 +71,6 @@ const meta = {
     </section>
 
     {/* 评论（逐相册可关，默认开启） */}
-    {album.comments !== false && <Comment class='mt-10' />}
+    {album.comments !== false && <Comment class='mt-10' path={`/zh/gallery/${album.slug}`} />}
   </main>
 </PageLayout>

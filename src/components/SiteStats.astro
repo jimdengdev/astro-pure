@@ -1,11 +1,10 @@
 ---
-import { getSiteStats } from '@/lib/umami'
-
-const stats = await getSiteStats()
+// Numbers load client-side from /site-stats.json. Rendering never waits on
+// the Umami server (previously every SSR page blocked on two sequential
+// requests with 3s timeouts, and prerendered pages baked in stale numbers).
 // Footer labels are intentionally English on both English and Chinese pages.
-const format = new Intl.NumberFormat('en-US')
-const views = stats ? format.format(stats.pageviews) : '—'
-const visitors = stats ? format.format(stats.visitors) : '—'
+const views = '—'
+const visitors = '—'
 ---
 
 <div

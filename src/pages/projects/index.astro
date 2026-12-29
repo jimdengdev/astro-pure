@@ -3,6 +3,8 @@ import { Button, Icon } from 'astro-pure/user'
 import PageLayout from '@/layouts/CommonPage.astro'
 import ProjectSection from '@/components/projects/ProjectSection.astro'
 
+export const prerender = true
+
 const headings = [
   { depth: 2, slug: 'programs', text: 'Programs' },
   { depth: 2, slug: 'others', text: 'Others' }
@@ -16,11 +18,20 @@ const headings = [
   <ProjectSection
     projects={[
       {
+        name: '💰 AI Price Hub',
+        description:
+          'AI model pricing and free-quota aggregator for Chinese developers: vendor promotions, free tiers, live prices and a cost calculator',
+        links: [
+          { type: 'github', href: 'https://github.com/jimdengdev/ai-price-hub' },
+          { type: 'site', href: 'https://jimdengdev.github.io/ai-price-hub/' }
+        ]
+      },
+      {
         name: '🚀 Personal Blog',
         description:
           'A personal blog built with Astro, recording backend engineering and AI application notes',
         links: [
-          { type: 'github', href: 'https://github.com/jimdengdev' },
+          { type: 'github', href: 'https://github.com/jimdengdev/astro-pure' },
           { type: 'site', href: 'https://jimdeng.com/' }
         ]
       }

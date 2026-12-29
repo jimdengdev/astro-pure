@@ -22,19 +22,20 @@ export async function getStaticPaths() {
     // frontmatter `link` takes priority over the filename as route slug
     params: { id: getPostSlug(post) },
     // Related posts (ArticleBottom) stay Chinese
-    props: { post, posts: zhPosts }
+    props: { post, posts: zhPosts, hasTranslation: enPosts.some((p) => getPostSlug(p) === getPostSlug(post)) }
   }))
 }
 
 type Props = {
   post: CollectionEntry<'blog'>
   posts: CollectionEntry<'blog'>[]
+  hasTranslation: boolean
 }
 
-const { post, posts } = Astro.props
+const { post, posts, hasTranslation } = Astro.props
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 ---
 
-<PostLayout {post} {posts} {headings} {remarkPluginFrontmatter}>
+<PostLayout {post} {posts} {headings} {remarkPluginFrontmatter} {hasTranslation}>
   <Content />
 </PostLayout>

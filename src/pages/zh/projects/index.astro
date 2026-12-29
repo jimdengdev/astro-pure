@@ -3,6 +3,8 @@ import { Button, Icon } from 'astro-pure/user'
 import PageLayout from '@/layouts/CommonPage.astro'
 import ProjectSection from '@/components/projects/ProjectSection.astro'
 
+export const prerender = true
+
 const headings = [
   { depth: 2, slug: 'programs', text: '项目' },
   { depth: 2, slug: 'others', text: '其他' }
@@ -16,10 +18,18 @@ const headings = [
   <ProjectSection
     projects={[
       {
+        name: '💰 AI 价格站',
+        description: '面向中文开发者的 AI 模型价格与免费额度聚合站：厂商活动、免费额度、实时价格与成本计算器',
+        links: [
+          { type: 'github', href: 'https://github.com/jimdengdev/ai-price-hub' },
+          { type: 'site', href: 'https://jimdengdev.github.io/ai-price-hub/' }
+        ]
+      },
+      {
         name: '🚀 个人博客',
         description: '基于 Astro 构建的个人博客，记录后端技术与 AI 应用的实践笔记',
         links: [
-          { type: 'github', href: 'https://github.com/jimdengdev' },
+          { type: 'github', href: 'https://github.com/jimdengdev/astro-pure' },
           { type: 'site', href: 'https://jimdeng.com/' }
         ]
       }

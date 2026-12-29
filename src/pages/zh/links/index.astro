@@ -5,6 +5,8 @@ import PageLayout from '@/layouts/CommonPage.astro'
 import FriendList from '@/components/links/FriendList.astro'
 import config from 'virtual:config'
 
+export const prerender = true
+
 const headings = [
   { depth: 2, slug: 'common-links', text: '友情链接' },
   { depth: 2, slug: 'special-links', text: '特别链接' },
@@ -28,7 +30,7 @@ const applyYaml = [
 <PageLayout title='友链' {headings} comment>
   <p>欢迎交换友链！排名不分先后，随机排序。</p>
   <h2 id='common-links'>友情链接</h2>
-  <FriendList list={friends[0]} />
+  <FriendList list={friends[0]} emptyText='暂无友链，欢迎在下方申请交换。' />
   <h2 id='special-links'>特别链接</h2>
   <FriendList list={friends[2]} />
 

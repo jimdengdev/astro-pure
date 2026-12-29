@@ -5,7 +5,7 @@ import type { CollectionEntry } from 'astro:content'
 // Plugin styles
 import 'katex/dist/katex.min.css'
 
-import { getLangFromUrl, getLocalePath, getPostSlug } from '@/i18n'
+import { getLangFromUrl, getLocalePath, getPostSlug, isEnglishPost } from '@/i18n'
 
 import { MediumZoom } from 'astro-pure/advanced'
 import { TOC } from 'astro-pure/components/pages'
@@ -23,13 +23,16 @@ interface Props {
   posts: CollectionEntry<'blog'>[]
   headings: MarkdownHeading[]
   remarkPluginFrontmatter: Record<string, unknown>
+  /** A real translation exists in the other language */
+  hasTranslation?: boolean
 }
 
 const {
   post: { id, data },
   posts,
   headings,
-  remarkPluginFrontmatter
+  remarkPluginFrontmatter,
+  hasTranslation = false
 } = Astro.props
 
 const {
@@ -53,13 +56,36 @@ const primaryColor = data.heroImage?.color ?? 'hsl(var(--primary) / var(--un-tex
 // 返回按钮跟随当前语言：/zh 文章 → /zh/blog，英文文章 → /blog
 const pageLang = getLangFromUrl(Astro.url)
 const backHref = getLocalePath(pageLang, '/blog')
+
+// Untranslated fallback (e.g. Chinese post under /blog/...): canonical points
+// at the primary-language version, page is noindexed and excluded from
+// search, and comments share the primary thread instead of splitting.
+const slug = getPostSlug(Astro.props.post)
+const primaryLang = isEnglishPost(Astro.props.post) ? 'en' : 'zh'
+const isFallback = pageLang !== primaryLang
+const primaryPath = primaryLang === 'zh' ? `/zh/blog/${slug}` : `/blog/${slug}`
+const alternates = hasTranslation && !isFallback
+  ? [
+      { lang: 'en', path: `/blog/${slug}` },
+      { lang: 'zh-CN', path: `/zh/blog/${slug}` }
+    ]
+  : [{ lang: primaryLang === 'zh' ? 'zh-CN' : 'en', path: primaryPath }]
 ---
 
 <PageLayout
-  meta={{ articleDate, description, ogImage: socialImage, title }}
+  meta={{
+    articleDate,
+    description,
+    ogImage: socialImage,
+    title,
+    canonicalPath: isFallback ? primaryPath : undefined,
+    noindex: isFallback,
+    alternates
+  }}
   highlightColor={primaryColor}
   back={backHref}
   hasSidebar={!!headings.length}
+  pagefindIgnore={isFallback}
 >
   {!!headings.length && <TOC {headings} slot='sidebar' />}
 
@@ -75,7 +101,7 @@ const backHref = getLocalePath(pageLang, '/blog')
     {/* Article recommend: pass route slug (link field first, fallback to post id) */}
     <ArticleBottom collections={posts} id={getPostSlug(Astro.props.post)} class='mt-3 sm:mt-6' />
     {/* Comment */}
-    {!isDraft && enableComment && <Comment class='mt-3 sm:mt-6' />}
+    {!isDraft && enableComment && <Comment class='mt-3 sm:mt-6' path={primaryPath} />}
   </Fragment>
 
   <slot name='bottom-sidebar' slot='bottom-sidebar' />

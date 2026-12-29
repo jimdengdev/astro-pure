@@ -3,14 +3,7 @@
     {
       "id_name": "cf-links",
       "desc": "Common links included in circle friends",
-      "link_list": [
-        {
-          "name": "Jimdeng's Blog",
-          "intro": "后端开发 / Agent 开发",
-          "link": "https://jimdeng.com",
-          "avatar": "https://jimimg.pages.dev/file/1790826587859_avatar.webp"
-        }
-      ]
+      "link_list": []
     },
     {
       "id_name": "inactive-links",

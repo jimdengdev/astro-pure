@@ -5,6 +5,8 @@ import { Timeline } from 'astro-pure/user'
 import PageLayout from '@/layouts/CommonPage.astro'
 import AboutHero from '@/components/about/AboutHero.astro'
 
+export const prerender = true
+
 const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
 ---

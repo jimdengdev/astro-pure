@@ -29,7 +29,7 @@ const meta = {
 
 <PageLayout {meta}>
   <Button title={t('gallery.back')} href='/gallery' variant='back' />
-  <main class='mt-6 lg:mt-10'>
+  <main data-pagefind-body class='mt-6 lg:mt-10'>
     {/* Hero: cover image with gradient overlay and album info */}
     <div id='content-header' class='animate'>
       <div class='relative overflow-hidden rounded-2xl' data-gallery-banner>
@@ -73,6 +73,6 @@ const meta = {
     </section>
 
     {/* Comments (per-album toggle, default on) */}
-    {album.comments !== false && <Comment class='mt-10' />}
+    {album.comments !== false && <Comment class='mt-10' path={`/zh/gallery/${album.slug}`} />}
   </main>
 </PageLayout>

@@ -1,4 +1,6 @@
-import { rehypeHeadingIds } from '@astrojs/markdown-remark'
+import { readdirSync, readFileSync } from 'node:fs'
+import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark'
+import sitemap from '@astrojs/sitemap'
 import vercel from '@astrojs/vercel'
 import AstroPureIntegration from 'astro-pure'
 import { defineConfig, fontProviders, svgoOptimizer } from 'astro/config'
@@ -22,11 +24,46 @@ import {
 } from './src/plugins/shiki-official/transformers.ts'
 import config from './src/site.config.ts'
 
+// Sitemap exclusions: untranslated fallback pages (Chinese posts under
+// /blog/... are noindexed duplicates of /zh/blog/...), search pages, terms
+// and the whispers fragment endpoint. Derived from post frontmatter so new
+// posts are handled automatically.
+const fallbackBlogPaths = new Set<string>()
+const englishBlogPaths = new Set<string>()
+for (const file of readdirSync(new URL('./src/content/blog/', import.meta.url))) {
+  if (!/\.(md|mdx)$/.test(file)) continue
+  const text = readFileSync(new URL(`./src/content/blog/${file}`, import.meta.url), 'utf8')
+  const frontmatter = text.split('---')[1] ?? ''
+  if (/^draft:\s*true/m.test(frontmatter)) continue
+  const isEnglish = /^language:\s*['"]?(en|English)['"]?/m.test(frontmatter)
+  const link = frontmatter.match(/^link:\s*['"]?([^'"\n]+)['"]?/m)?.[1]?.trim()
+  const path = `/blog/${link || file.replace(/\.(md|mdx)$/, '')}`
+  ;(isEnglish ? englishBlogPaths : fallbackBlogPaths).add(path)
+}
+// A slug with a real English version is not a fallback duplicate
+for (const path of englishBlogPaths) fallbackBlogPaths.delete(path)
+const sitemapExclude = (page: string) => {
+  const path = new URL(page).pathname.replace(/\/$/, '') || '/'
+  if (fallbackBlogPaths.has(path)) return false
+  if (['/search', '/zh/search', '/zh/whispers/more'].includes(path)) return false
+  if (path === '/terms' || path.startsWith('/terms/')) return false
+  return true
+}
+
 // https://astro.build/config
 export default defineConfig({
   // [Basic]
   site: 'https://jimdeng.com',
   trailingSlash: 'never',
+  redirects: {
+    // Theme docs were unpublished; old gallery slugs were demo travel albums
+    '/docs': '/',
+    '/zh/docs': '/zh',
+    '/gallery/chengdu-trip': '/gallery/onepiece-wallpapers-1',
+    '/gallery/shanghai-trip': '/gallery/onepiece-wallpapers-2',
+    '/zh/gallery/chengdu-trip': '/zh/gallery/onepiece-wallpapers-1',
+    '/zh/gallery/shanghai-trip': '/zh/gallery/onepiece-wallpapers-2'
+  },
 
   // [i18n]
   i18n: {
@@ -125,19 +162,21 @@ export default defineConfig({
     // 注意：Markdown 中的远程图片请直接写 <img src="https://...">，
     // 不要用 ![alt](https://...) 语法——Astro 渲染时会在服务端抓取远程图片
     // 推断尺寸（inferSize），网络受限或图床失效会导致整页渲染失败。
-    remarkPlugins: [remarkMath],
-    rehypePlugins: [
-      [rehypeKatex, {}],
-      rehypeHeadingIds,
-      [
-        rehypeAutolinkHeadings,
-        {
-          behavior: 'append',
-          properties: { className: ['anchor'] },
-          content: { type: 'text', value: '#' }
-        }
+    processor: unified({
+      remarkPlugins: [remarkMath],
+      rehypePlugins: [
+        [rehypeKatex, {}],
+        rehypeHeadingIds,
+        [
+          rehypeAutolinkHeadings,
+          {
+            behavior: 'append',
+            properties: { className: ['anchor'] },
+            content: { type: 'text', value: '#' }
+          }
+        ]
       ]
-    ],
+    }),
     // https://docs.astro.build/en/guides/syntax-highlighting/
     shikiConfig: {
       // `infographic` / `mermaid` 代码块由客户端渲染为图形（ExpressDiagrams），
@@ -174,9 +213,12 @@ export default defineConfig({
 
   // [Integrations]
   integrations: [
-    // astro-pure will automatically add sitemap, mdx & unocss
-    // sitemap(),
-    // mdx(),
+    sitemap({
+      filter: sitemapExclude,
+      // SSR page the sitemap integration cannot discover on its own
+      customPages: ['https://jimdeng.com/zh/whispers']
+    }),
+    // astro-pure will automatically add mdx & unocss
     AstroPureIntegration(config)
   ],
 

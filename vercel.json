@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/docs/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/zh/docs/:path*",
+      "destination": "/zh",
+      "permanent": false
+    }
+  ]
+}

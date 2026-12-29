@@ -6,6 +6,8 @@ import { Button } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
 import PageLayout from '@/layouts/BaseLayout.astro'
 
+export const prerender = true
+
 // Chinese tags: Chinese posts only
 const allPosts = await getBlogByLang('zh')
 const allTags = getUniqueTagsWithCount(allPosts)

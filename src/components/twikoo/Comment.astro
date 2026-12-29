@@ -17,11 +17,19 @@ interface TwikooConfig {
 }
 
 const twikooConfig = (integ as { twikoo?: TwikooConfig }).twikoo
+
+interface Props {
+  class?: string
+  /** Comment thread key; defaults to current pathname. Blog posts pass the
+   *  primary-language path so en/zh versions share one thread. */
+  path?: string
+}
+const { class: className, path: commentPath } = Astro.props
 ---
 
 {
   twikooConfig?.enable && (
-    <comment-component class='comment-component not-prose block'>
+    <comment-component class:list={['comment-component not-prose block', className]} data-comment-path={commentPath}>
       <div id='tcomment' class='tcomment' />
     </comment-component>
   )
@@ -62,7 +70,7 @@ const twikooConfig = (integ as { twikoo?: TwikooConfig }).twikoo
                 envId: cfg.envId,
                 el: container,
                 region: cfg.region || undefined,
-                path: window.location.pathname,
+                path: document.querySelector('comment-component')?.getAttribute('data-comment-path') || window.location.pathname,
                 lang: pageLang
               })
             })

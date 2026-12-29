@@ -9,6 +9,12 @@ export interface SiteMeta {
   description?: string
   ogImage?: string | undefined
   articleDate?: string | undefined
+  /** Canonical path override (e.g. untranslated fallback pages point at the original) */
+  canonicalPath?: string | undefined
+  /** Emit robots noindex (fallback/duplicate pages) */
+  noindex?: boolean | undefined
+  /** hreflang alternates; omit to auto-derive for paired sections */
+  alternates?: { lang: string; path: string }[] | undefined
 }
 
 export type CardListData = {

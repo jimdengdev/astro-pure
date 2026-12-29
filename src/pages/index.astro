@@ -19,6 +19,8 @@ import PostPreview from '@/components/PostPreview.astro'
 import WhisperRow from '@/components/WhisperRow.astro'
 import config from '@/site-config'
 
+export const prerender = true
+
 const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
 

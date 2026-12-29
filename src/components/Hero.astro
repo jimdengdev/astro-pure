@@ -132,7 +132,7 @@ const postSeries = seriesMeta ? localizeSeries(seriesMeta, lang) : undefined
                 aria-label={`View more blogs with the tag ${tag}`}
                 class='hover:underline hover:underline-offset-4'
                 data-pagefind-filter='tag'
-                href={`/tags/${tag}`}
+                href={`${language && /^(en|english)$/i.test(language) ? '' : '/zh'}/tags/${tag}`}
               >
                 {tag}
               </a>

@@ -6,12 +6,17 @@
  * of every page. The stats component refreshes itself client-side, so static
  * prerendered pages do not keep a build-time snapshot forever.
  */
+import { getLangFromUrl } from '@/i18n'
 import config from '@/site-config'
 import { Icon } from 'astro-pure/user'
 import SiteStats from './SiteStats.astro'
 
 const footerConf = config.footer
-const social = footerConf.social || []
+const social = (footerConf.social || []).map((item) =>
+  item.label === 'RSS'
+    ? { ...item, href: getLangFromUrl(Astro.url) === 'zh' ? '/zh/rss.xml' : '/rss.xml' }
+    : item
+)
 const footerLink1 = footerConf.links?.filter(({ pos }) => pos === 1) || []
 ---
 

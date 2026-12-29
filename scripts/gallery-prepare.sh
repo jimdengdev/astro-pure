@@ -11,7 +11,8 @@
 set -euo pipefail
 
 # ---------- 配置 ----------
-AUTH_CODE='imgbed_9cf08d362861f9ec499097bb7e852de31678f99918bdcfa5422ed3152313a5b9'
+# 鉴权码只从环境变量读取，禁止写死在仓库里：export IMGBED_AUTH_CODE=...
+AUTH_CODE="${IMGBED_AUTH_CODE:-}"
 UPLOAD_CHANNEL='cfr2'
 API_BASE='https://jimimg.pages.dev'
 MAX_EDGE=2000        # 长边像素
@@ -27,6 +28,10 @@ fi
 # 本地输出目录（未上传时的落盘位置）
 OUT_DIR='./gallery-out'
 
+if [ "$UPLOAD" -eq 1 ] && [ -z "$AUTH_CODE" ]; then
+  echo "❌ 上传需要先设置环境变量 IMGBED_AUTH_CODE（不要写进脚本）"
+  exit 1
+fi
 if [ $# -lt 1 ]; then
   echo "用法: sh scripts/gallery-prepare.sh [--upload] <图片目录或文件路径> [更多文件...]"
   exit 1

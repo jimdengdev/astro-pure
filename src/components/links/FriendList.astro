@@ -31,8 +31,9 @@ function shuffle(arr: Friend[]) {
 interface Props {
   title?: string
   list: FriendList
+  emptyText?: string
 }
-const { title, list: friendList, ...props } = Astro.props
+const { title, list: friendList, emptyText = 'No friend links yet — be the first to apply below.', ...props } = Astro.props
 
 const getAvatarSrc = (friend: Friend) =>
   (config.integ?.links?.cacheAvatar ?? false)
@@ -112,7 +113,7 @@ const getAvatarSrc = (friend: Friend) =>
         </a>
       ))
     ) : (
-      <p>Nothing here.</p>
+      <p>{emptyText}</p>
     )
   }
 </div>

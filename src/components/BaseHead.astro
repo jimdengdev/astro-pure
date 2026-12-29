@@ -9,15 +9,28 @@ import config from 'virtual:config'
 
 type Props = SiteMeta
 
-const { articleDate, description, ogImage, title } = Astro.props
+const { articleDate, description, ogImage, title, canonicalPath, noindex, alternates } = Astro.props
 
 // 首页等页面传空标题时，浏览器标签只显示站点名，避免出现「主页 • Jimdeng's Blog」
 const siteTitle = title ? `${title} ${config.titleDelimiter} ${config.title}` : config.title
-const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+const pageLang = getLangFromUrl(Astro.url)
+const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, Astro.site)
+// hreflang: explicit alternates win; otherwise derive for sections that
+// exist in both languages (mirrors getAlternatePath's paired set).
+const pairedSections = ['/', '/blog', '/about', '/links', '/projects', '/gallery', '/series', '/archives', '/search', '/tags', '/whispers']
+const barePath = pageLang === 'zh' ? Astro.url.pathname.replace(/^\/zh/, '') || '/' : Astro.url.pathname
+const derivedAlternates =
+  !alternates && pairedSections.includes(barePath)
+    ? [
+        { lang: 'en', path: barePath },
+        { lang: 'zh-CN', path: barePath === '/' ? '/zh' : `/zh${barePath}` }
+      ]
+    : undefined
+const hreflangAlternates = alternates ?? derivedAlternates
 const socialImageURL = new URL(ogImage ? ogImage : config.socialCard, Astro.url).href
 
 // Chinese pages use LXGW WenKai (霞鹜文楷) webfont; English pages keep Satoshi
-const isZh = getLangFromUrl(Astro.url) === 'zh'
+const isZh = pageLang === 'zh'
 const wenkaiStylesheet = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css'
 ---
 
@@ -53,6 +66,12 @@ const wenkaiStylesheet = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0
 
 {/* Canonical URL */}
 <link rel='canonical' href={canonicalURL} />
+{noindex && <meta name='robots' content='noindex,follow' />}
+{
+  hreflangAlternates?.map((alt) => (
+    <link rel='alternate' hreflang={alt.lang} href={new URL(alt.path, Astro.site)} />
+  ))
+}
 
 {/* Primary Meta Tags */}
 <meta content={siteTitle} name='title' />
@@ -65,14 +84,12 @@ const wenkaiStylesheet = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0
 
 {/* Open Graph / Facebook */}
 <meta content={articleDate ? 'article' : 'website'} property='og:type' />
-<meta content={title} property='og:title' />
+<meta content={title || config.title} property='og:title' />
 <meta content={description} property='og:description' />
 <meta content={canonicalURL} property='og:url' />
 <meta content={config.title} property='og:site_name' />
-<meta content={config.locale.attrs} property='og:locale' />
+<meta content={isZh ? 'zh_CN' : 'en_US'} property='og:locale' />
 <meta content={socialImageURL} property='og:image' />
-<meta content='1200' property='og:image:width' />
-<meta content='630' property='og:image:height' />
 {
   articleDate && (
     <>
@@ -85,7 +102,7 @@ const wenkaiStylesheet = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0
 {/* Twitter */}
 <meta content='summary_large_image' property='twitter:card' />
 <meta content={canonicalURL} property='twitter:url' />
-<meta content={title} property='twitter:title' />
+<meta content={title || config.title} property='twitter:title' />
 <meta content={description} property='twitter:description' />
 <meta content={socialImageURL} property='twitter:image' />
 
@@ -97,7 +114,7 @@ const wenkaiStylesheet = 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0
   rel='alternate'
   type='application/rss+xml'
   title={config.title}
-  href={`${Astro.site}rss.xml`}
+  href={`${Astro.site}${isZh ? 'zh/rss.xml' : 'rss.xml'}`}
 />
 
 <meta content={Astro.generator} name='generator' />
