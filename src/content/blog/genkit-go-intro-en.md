@@ -10,6 +10,7 @@ tags:
 series: 'genkit-go'
 language: 'English'
 link: 'genkit-go-intro'
+aiSummary: 'A hands-on introduction to Genkit for Go: setting up the project, defining your first flow, wiring an OpenAI-compatible model, and debugging via HTTP endpoints, the Developer UI, and the CLI.'
 ---
 
 ## 1. Introduction

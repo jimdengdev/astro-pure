@@ -13,6 +13,7 @@ tags:
   - Astro
   - Blogging
   - Life
+aiSummary: 'How to safely sync upstream theme updates when your blog repo was copied without shared git history: adding the upstream remote, classifying 185 merge conflicts, and fixing the resulting build errors step by step.'
 ---
 
 ## The Problem: No Common Ancestor with Upstream

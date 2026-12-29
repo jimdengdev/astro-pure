@@ -8,6 +8,7 @@ tags:
   - AI
   - Agent
 series: 'genkit-go'
+aiSummary: 'Google Genkit 的 Go 版入门：环境搭建、定义第一个 Flow、接入 OpenAI 兼容模型，再用 HTTP 接口和 Developer UI 调试，最后过一遍 CLI 用法。适合想在 Go 项目里落地 AI 应用的后端开发者。'
 ---
 
 ## 1. 简介

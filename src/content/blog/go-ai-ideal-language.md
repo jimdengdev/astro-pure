@@ -6,6 +6,7 @@ tags:
   - '随笔'
   - 'Go'
   - 'AI'
+aiSummary: '读 Google 官方博客《Go 是 AI 编程的理想语言》后的随笔：认同“瓶颈从写代码转向审查代码”的核心判断，但对“最佳语言”的结论提出五条保留意见，聊聊强类型、工具链与生态在 AI 协作编程中的真实权重。'
 ---
 
 最近读到公众号「Go语言中文网」的一篇译文《Google 官方说 Go 是 AI 编程的最佳语言，让你认同吗？》，它转述的是 Google 开发者博客 2026 年 8 月 11 日由 Go 产品负责人 Cameron Balahan 和 Google Cloud 首席布道师 Richard Seroter 联名撰写的长文。这篇文章在 Hacker News 上吵了几百条评论，支持和反对都很激烈。我 Go 和 Python 都在用，读完有点想法，记下来。

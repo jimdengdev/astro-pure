@@ -10,6 +10,7 @@ import { getLangFromUrl, getLocalePath, getPostSlug, isEnglishPost } from '@/i18
 import { MediumZoom } from 'astro-pure/advanced'
 import { TOC } from 'astro-pure/components/pages'
 import PageLayout from '@/layouts/ContentLayout.astro'
+import AiSummary from '@/components/AiSummary.astro'
 import ArticleBottom from '@/components/ArticleBottom.astro'
 import Copyright from '@/components/Copyright.astro'
 import ExpressDiagrams from '@/components/ExpressDiagrams.astro'
@@ -113,6 +114,8 @@ const alternates = hasTranslation && !isFallback
   <Hero data={heroData} {remarkPluginFrontmatter} slot='header'>
     {/* PageInfo（浏览量/评论数）为 Waline 专属，Twikoo 暂无对应 API，已移除 */}
   </Hero>
+
+  <AiSummary summary={data.aiSummary} language={data.language} />
 
   <slot />
 

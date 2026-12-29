@@ -43,6 +43,8 @@ const blog = defineCollection({
       link: z.string().optional(),
       // 系列归属：值需与 src/assets/series.json 中某个条目的 slug 一致
       series: z.string().optional(),
+      // AI-generated TL;DR shown at the top of the post (scripts/ai-enrich.mjs)
+      aiSummary: z.string().optional(),
       // Special fields
       comment: z.boolean().default(true)
     })

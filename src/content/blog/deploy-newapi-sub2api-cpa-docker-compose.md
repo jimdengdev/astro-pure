@@ -10,6 +10,7 @@ tags:
   - '笔记'
   - '后端'
 comment: true
+aiSummary: '在一台 Linux 服务器上用 Docker Compose 同时部署 New-API、Sub2API、CPA 三个 AI API 服务，共享一套 PostgreSQL 与 Redis，前置 Caddy 做反向代理和自动 HTTPS。重点解决多服务同库部署的配置、迁移与备份问题。'
 ---
 
 ## 背景
